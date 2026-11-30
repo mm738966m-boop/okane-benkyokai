@@ -77,7 +77,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--teal)}
     <span class="who">fulfull 個別相談</span>
     <h1>お金の相談</h1>
     <p>家計・老後・NISA。<br>今の状況を伺って、<br>順番を一緒に考えます。</p>
-    <img src="../../kiku/mascot.webp" alt="" width="96" height="96">
+    <img src="/okane-benkyokai/kiku/mascot.webp" alt="" width="96" height="96">
   </header>
 
   <div class="steps"><i id="s1" class="on"></i><i id="s2"></i><i id="s3"></i></div>
@@ -123,7 +123,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--teal)}
   <!-- できあがり -->
   <section id="v-done" hidden>
     <div class="done">
-      <img src="../../kiku/mascot.webp" alt="" width="84" height="84">
+      <img src="/okane-benkyokai/kiku/mascot.webp" alt="" width="84" height="84">
       <h2>ご予約を承りました</h2>
       <p style="margin:0">確認のメールをお送りしました。<br>Zoomの入口は、担当の尾道から<br>前日までにメールでお送りします。</p>
       <table id="d-table"></table>
@@ -140,7 +140,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--teal)}
 (function(){
   var API='https://script.google.com/macros/s/AKfycbwlpKKo4iOkIP_pEY6KPNc9ygzs472YHTasiJ4t2mDid34o_3tOp9JAb0Rb4xs5phHm/exec';
   var q=new URLSearchParams(location.search);
-  var st={plan:q.get('plan')||'',date:'',time:'',plans:{},days:[]};
+  var fixed=q.get('plan')||document.documentElement.getAttribute('data-fixed')||'';
+  var st={plan:fixed,date:'',time:'',plans:{},days:[]};
   var $=function(id){return document.getElementById(id)};
   var view=function(v){['plan','time','form','done'].forEach(function(k){$('v-'+k).hidden=(k!==v)});
     var n={plan:1,time:2,form:3,done:3}[v];[1,2,3].forEach(function(i){$('s'+i).className=i<=n?'on':''});
@@ -168,9 +169,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--teal)}
 
   get({a:'plans'}).then(function(r){
     st.plans=r.plans||{};
-    if(st.plan&&st.plans[st.plan]){pickPlan(st.plan);return}
+    if(st.plan&&st.plans[st.plan]){$('s1').hidden=true;document.querySelector('[data-back="plan"]').hidden=true;pickPlan(st.plan);return}
+    fixed='';st.plan='';
     var html='';Object.keys(st.plans).forEach(function(k){var p=st.plans[k];if(p.hidden||!p.ready)return;
-      html+='<button type="button" class="plan'+(p.first?' first':'')+'" data-plan="'+k+'">'+(p.first?'<span class="tag">おすすめ　全体を整理したいとき</span>':'')+'<span class="ttl">'+p.ttl+'</span>'+
+      html+='<button type="button" class="plan'+(p.first?' first':'')+'" data-plan="'+k+'">'+'<span class="ttl">'+p.ttl+'</span>'+
         '<span class="row"><span class="meta">'+p.min+'分</span><span class="price">'+yen(p.price)+'</span></span><span class="desc">'+p.desc+'</span></button>'});
     $('plans').innerHTML=html||'<p class="load">ただいま準備中です。</p>';
   }).catch(function(){$('plans').innerHTML='<p class="load">読み込めませんでした。少し時間をおいて、開き直してください。</p>'});
