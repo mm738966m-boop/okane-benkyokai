@@ -26,8 +26,12 @@ img{width:132px;height:auto}h1{font-size:25px;font-weight:900;color:#0A5A62;line
 </main>
 <script>
 (function(){
-  var BASE='https://utage-system.com/line/link/DHmB7Kogg6pd/j5K2p2f8nDJ2';
-  var r=(new URLSearchParams(location.search).get('r')||'').trim();
+  // s＝予約枠ごとのシナリオ。先頭＝お金の勉強会（元）、2つ目＝老後のお金のオンライン勉強会（広告フォーム 2027-01）。無い・不明なときは先頭へ
+  var OK=['j5K2p2f8nDJ2','lKDLO46odGsV'];
+  var q=new URLSearchParams(location.search);
+  var s=(q.get('s')||'').trim();if(OK.indexOf(s)<0)s=OK[0];
+  var BASE='https://utage-system.com/line/link/DHmB7Kogg6pd/'+s;
+  var r=(q.get('r')||'').trim();
   var url=(r&&/^[A-Za-z0-9_-]+$/.test(r))?BASE+'?rid='+encodeURIComponent(r):BASE;
   document.getElementById('go').href=url;
   setTimeout(function(){location.replace(url)},400);
